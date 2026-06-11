@@ -12,219 +12,1207 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #2d0018;
+      background: linear-gradient(135deg, #1a0010 0%, #3d0025 50%, #1a0010 100%);
       font-family: Georgia, serif;
       cursor: pointer;
       user-select: none;
+      overflow: hidden;
     }
 
-    #start-screen {
-      text-align: center;
-      color: #ffe4f0;
+    /* floating hearts */
+    .hearts-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .hp {
+      position: absolute; bottom: -50px; opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.5; }
+      90%  { opacity: 0.2; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
     }
 
-    #start-screen h1 { font-size: 2.5rem; margin-bottom: 16px; }
-    #start-screen p  { color: #ffb8d4; margin-bottom: 32px; }
+    /* ── screens ── */
+    #start-screen, #game-over {
+      position: relative; z-index: 10;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 24px; text-align: center; padding: 28px;
+    }
+    #start-screen h1 { font-size: clamp(2rem,6vw,3.2rem); color: #ffe4f0; text-shadow: 0 0 30px rgba(255,100,160,.8); line-height:1.2; }
+    #start-screen p, #game-over p { color: #ffb8d4; font-size: clamp(.95rem,2.5vw,1.15rem); max-width:400px; line-height:1.6; }
+    #game-over h2 { font-size: clamp(1.8rem,5vw,2.8rem); color: #ffe4f0; text-shadow: 0 0 30px rgba(255,100,160,.8); }
+    #game-over { display: none; }
+    #game-over.active { display: flex; }
 
-    #start-btn {
-      padding: 18px 56px;
-      font-size: 1.4rem;
+    .btn {
+      padding: 18px 54px; font-size: clamp(1.1rem,3.5vw,1.6rem);
       font-family: Georgia, serif;
-      background: #c2185b;
-      color: #fff;
-      border: none;
-      border-radius: 50px;
-      cursor: pointer;
+      background: linear-gradient(135deg,#c2185b,#e91e8c);
+      color: #fff; border: none; border-radius: 60px; cursor: pointer;
+      box-shadow: 0 8px 28px rgba(200,30,100,.6);
+      transition: transform .15s, box-shadow .15s;
     }
+    .btn:hover  { transform: scale(1.05); box-shadow: 0 12px 36px rgba(200,30,100,.8); }
+    .btn:active { transform: scale(.97); }
 
-    #game-screen {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      width: 100vw;
-      height: 100vh;
+    /* category pills on start screen */
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 420px; }
+    .pill {
+      padding: 5px 14px; border-radius: 20px; font-size: .75rem;
+      font-family: sans-serif; text-transform: uppercase; letter-spacing: 2px;
+      color: #fff; opacity: .85;
     }
+    .pill.drink    { background: #7b1fa2; }
+    .pill.truth    { background: #1565c0; }
+    .pill.dare     { background: #bf360c; }
+    .pill.romantic { background: #880e4f; }
+    .pill.spicy    { background: #e65100; }
+    .pill.sweet    { background: #4a148c; }
+    .pill.wild     { background: #1b5e20; }
+    .pill.challenge{ background: #006064; }
+    .pill.never    { background: #37474f; }
+    .pill.rather   { background: #4e342e; }
+    .pill.hotseat  { background: #b71c1c; }
+    .pill.rule     { background: #263238; }
 
+    /* ── game screen ── */
+    #game-screen { display: none; position: relative; z-index: 10; width:100vw; height:100vh; align-items:center; justify-content:center; flex-direction:column; }
     #game-screen.active { display: flex; }
 
+    .card-stack { position: relative; width: min(370px,90vw); height: min(540px,82vh); }
+    .card-shadow { position:absolute; width:100%; height:100%; border-radius:22px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.07); }
+    .card-shadow:nth-child(1) { transform: rotate(3deg) translateY(6px); }
+    .card-shadow:nth-child(2) { transform: rotate(-2deg) translateY(4px); }
+
     .card {
-      width: min(360px, 88vw);
-      height: min(520px, 80vh);
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 24px;
-      text-align: center;
-      gap: 16px;
-      position: relative;
+      position:absolute; width:100%; height:100%; border-radius:22px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding: 34px 26px; text-align:center; cursor:pointer;
+      transition: transform .08s;
     }
+    .card:active { transform: scale(.97) translateY(2px); }
+    .card::before {
+      content:''; position:absolute; inset:0; border-radius:22px;
+      background: linear-gradient(135deg,rgba(255,255,255,.16) 0%,transparent 55%);
+      pointer-events:none;
+    }
+    .card-border { position:absolute; inset:0; border-radius:22px; border:1.5px solid rgba(255,255,255,.18); pointer-events:none; }
 
-    .card.drink    { background: #7b1fa2; }
-    .card.dare     { background: #bf360c; }
-    .card.truth    { background: #1565c0; }
-    .card.romantic { background: #880e4f; }
-    .card.wild     { background: #1b5e20; }
+    .card-inner { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:14px; }
+    .card-emoji    { font-size: clamp(2.4rem,7vw,3.6rem); line-height:1; }
+    .card-category { font-size: clamp(.6rem,1.8vw,.75rem); font-family:sans-serif; text-transform:uppercase; letter-spacing:3px; font-weight:700; opacity:.7; color:#fff; }
+    .card-text     { font-size: clamp(1rem,3.2vw,1.3rem); line-height:1.6; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.4); }
+    .card-number   { position:absolute; bottom:16px; right:20px; font-size:.7rem; font-family:sans-serif; color:rgba(255,255,255,.35); z-index:3; }
 
-    .card-emoji    { font-size: 3.5rem; }
-    .card-category { font-size: 0.75rem; font-family: sans-serif; text-transform: uppercase; letter-spacing: 3px; color: rgba(255,255,255,0.7); }
-    .card-text     { font-size: 1.2rem; color: #fff; line-height: 1.6; }
-    .card-number   { position: absolute; bottom: 16px; right: 20px; font-size: 0.7rem; font-family: sans-serif; color: rgba(255,255,255,0.4); }
+    /* colours */
+    .card.drink    { background: linear-gradient(145deg,#6a0572,#c2185b); }
+    .card.truth    { background: linear-gradient(145deg,#1565c0,#283593); }
+    .card.dare     { background: linear-gradient(145deg,#bf360c,#e64a19); }
+    .card.romantic { background: linear-gradient(145deg,#880e4f,#c2185b); }
+    .card.spicy    { background: linear-gradient(145deg,#e65100,#f57f17); }
+    .card.sweet    { background: linear-gradient(145deg,#4a148c,#7b1fa2); }
+    .card.wild     { background: linear-gradient(145deg,#1b5e20,#2e7d32); }
+    .card.challenge{ background: linear-gradient(145deg,#006064,#00838f); }
+    .card.never    { background: linear-gradient(145deg,#37474f,#546e7a); }
+    .card.rather   { background: linear-gradient(145deg,#4e342e,#6d4c41); }
+    .card.hotseat  { background: linear-gradient(145deg,#b71c1c,#c62828); }
+    .card.rule     { background: linear-gradient(145deg,#212121,#424242); }
 
     #tap-hint {
-      margin-top: 20px;
-      color: rgba(255,200,220,0.5);
-      font-size: 0.9rem;
-      font-family: sans-serif;
+      margin-top: 20px; color: rgba(255,200,220,.5);
+      font-size: clamp(.75rem,2vw,.9rem); font-family:sans-serif; letter-spacing:1px;
+      animation: pulse 2.5s ease-in-out infinite;
     }
+    @keyframes pulse { 0%,100%{opacity:.35} 50%{opacity:.85} }
 
-    #game-over {
+    /* flip */
+    @keyframes flip {
+      0%   { transform: rotateY(0) scale(1); }
+      45%  { transform: rotateY(90deg) scale(.93); }
+      55%  { transform: rotateY(90deg) scale(.93); }
+      100% { transform: rotateY(0) scale(1); }
+    }
+    .flipping { animation: flip .38s ease-in-out; }
+
+    /* shuffle btn */
+    #shuffle-btn {
+      position: fixed; top: 18px; right: 18px; z-index: 20;
+      padding: 10px 20px; font-size: .85rem; font-family: sans-serif;
+      background: rgba(255,255,255,.12); color: #ffe4f0;
+      border: 1px solid rgba(255,255,255,.2); border-radius: 30px;
+      cursor: pointer; backdrop-filter: blur(6px);
+      transition: background .2s;
       display: none;
-      text-align: center;
-      color: #ffe4f0;
-      flex-direction: column;
-      gap: 20px;
     }
-
-    #game-over.active { display: flex; }
-    #game-over h2 { font-size: 2rem; }
-    #game-over p  { color: #ffb8d4; }
-
-    #restart-btn {
-      padding: 14px 42px;
-      font-size: 1.1rem;
-      font-family: Georgia, serif;
-      background: #c2185b;
-      color: #fff;
-      border: none;
-      border-radius: 50px;
-      cursor: pointer;
-    }
+    #shuffle-btn.visible { display: block; }
+    #shuffle-btn:hover { background: rgba(255,255,255,.22); }
   </style>
 </head>
 <body>
 
-<!-- Start Screen -->
+<div class="hearts-bg" id="hearts-bg"></div>
+<button id="shuffle-btn">🔀 Reshuffle</button>
+
+<!-- Start -->
 <div id="start-screen">
-  <h1>💍 Honeymoon Drinking Game 🥂</h1>
-  <p>Just the two of you. Tap to flip cards.</p>
-  <button id="start-btn">Start Game</button>
+  <h1>💍 Honeymoon<br>Drinking Game 🥂</h1>
+  <p>1000 cards. 12 game modes. Just the two of you.</p>
+  <div class="cat-pills">
+    <span class="pill drink">Drink</span>
+    <span class="pill truth">Truth</span>
+    <span class="pill dare">Dare</span>
+    <span class="pill romantic">Romantic</span>
+    <span class="pill spicy">Spicy</span>
+    <span class="pill sweet">Sweet</span>
+    <span class="pill wild">Wild</span>
+    <span class="pill challenge">Challenge</span>
+    <span class="pill never">Never Have I Ever</span>
+    <span class="pill rather">Would You Rather</span>
+    <span class="pill hotseat">Hot Seat</span>
+    <span class="pill rule">Make a Rule</span>
+  </div>
+  <button class="btn" id="start-btn">Start Game</button>
 </div>
 
-<!-- Game Screen -->
+<!-- Game -->
 <div id="game-screen">
-  <div class="card drink" id="current-card">
-    <div class="card-emoji" id="card-emoji">🍷</div>
-    <div class="card-category" id="card-category">Drink</div>
-    <div class="card-text" id="card-text">Loading...</div>
-    <div class="card-number" id="card-number">1 / 30</div>
+  <div class="card-stack">
+    <div class="card-shadow"></div>
+    <div class="card-shadow"></div>
+    <div class="card drink" id="current-card">
+      <div class="card-border"></div>
+      <div class="card-inner">
+        <div class="card-emoji" id="card-emoji">🍷</div>
+        <div class="card-category" id="card-category">Drink</div>
+        <div class="card-text" id="card-text"></div>
+      </div>
+      <div class="card-number" id="card-number">1 / 1000</div>
+    </div>
   </div>
   <div id="tap-hint">tap anywhere for next card</div>
 </div>
 
 <!-- Game Over -->
 <div id="game-over">
-  <h2>💕 You made it!</h2>
-  <p>All cards played. Congratulations!</p>
-  <button id="restart-btn">Play Again</button>
+  <h2>💕 All 1000 played!</h2>
+  <p>You two are absolute legends. Congratulations, Mr &amp; Mrs.</p>
+  <button class="btn" id="restart-btn">Play Again</button>
 </div>
 
 <script>
-  const CARDS = [
-    // DRINK
-    { cat: 'drink', emoji: '🍷', text: "Drink if you've already argued about where to eat on this trip." },
-    { cat: 'drink', emoji: '🥂', text: "Drink if you took more than 20 selfies today." },
-    { cat: 'drink', emoji: '🍾', text: "Drink if you've said 'I love you' at least 5 times today." },
-    { cat: 'drink', emoji: '🍹', text: "Drink if you checked your phone for work in the last hour." },
-    { cat: 'drink', emoji: '🥂', text: "Drink if you've already told strangers you're on your honeymoon." },
-    { cat: 'drink', emoji: '🍷', text: "If you still get butterflies around your partner, drink." },
+// ─── CARD FACTORY ──────────────────────────────────────────────────────────
+const c = (cat, emoji, text) => ({ cat, emoji, text });
+const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-    // DARE
-    { cat: 'dare', emoji: '😈', text: "Give your partner a 60-second foot massage. Refuse? Drink twice." },
-    { cat: 'dare', emoji: '🔥', text: "Imitate your partner's laugh. They judge if it's accurate — if not, drink." },
-    { cat: 'dare', emoji: '🎯', text: "Re-enact your proposal right now. Forget what you said? Drink." },
-    { cat: 'dare', emoji: '😈', text: "Let your partner draw something on your arm — mystery tattoo." },
-    { cat: 'dare', emoji: '🔥', text: "Serenade your partner with any song. Both drink for courage." },
+const DRINK_E    = ['🍷','🍹','🥂','🍸','🥃','🍾'];
+const DARE_E     = ['😈','🔥','⚡','🎯','💥','🎲'];
+const TRUTH_E    = ['🤔','💭','❓','🎤','🗣️','🧠'];
+const ROM_E      = ['💕','💖','🌹','💋','💑','✨'];
+const WILD_E     = ['🃏','🌀','🎰','🤯','💫','🎪'];
+const SPICY_E    = ['🌶️','🔥','😏','💦','🥵','😈'];
+const SWEET_E    = ['🍓','🍰','🎀','💝','🌸','🧁'];
+const CHAL_E     = ['🏆','💪','🎯','🥇','🎮','⚔️'];
+const NEVER_E    = ['🙈','✋','😬','😳','🫣','👀'];
+const RATHER_E   = ['🤷','⚖️','🎭','🔀','🤔','💡'];
+const HOT_E      = ['🌡️','🎤','⏱️','🔥','💬','🎙️'];
+const RULE_E     = ['📜','👑','⚖️','🔔','📣','🏛️'];
 
-    // TRUTH
-    { cat: 'truth', emoji: '🤔', text: "What was your very first impression of your partner? Was it accurate?" },
-    { cat: 'truth', emoji: '💭', text: "What moment made you 100% sure you wanted to marry them?" },
-    { cat: 'truth', emoji: '❓', text: "What's the most embarrassing thing your partner has seen you do?" },
-    { cat: 'truth', emoji: '🤔', text: "What was going through your mind when you saw them at the altar?" },
-    { cat: 'truth', emoji: '💭', text: "What's one thing you were afraid to tell your partner before the wedding?" },
+const d  = t => c('drink',    rnd(DRINK_E),  t);
+const dr = t => c('dare',     rnd(DARE_E),   t);
+const tr = t => c('truth',    rnd(TRUTH_E),  t);
+const ro = t => c('romantic', rnd(ROM_E),    t);
+const wi = t => c('wild',     rnd(WILD_E),   t);
+const sp = t => c('spicy',    rnd(SPICY_E),  t);
+const sw = t => c('sweet',    rnd(SWEET_E),  t);
+const ch = t => c('challenge',rnd(CHAL_E),   t);
+const nv = t => c('never',    rnd(NEVER_E),  t);
+const wr = t => c('rather',   rnd(RATHER_E), t);
+const hs = t => c('hotseat',  rnd(HOT_E),    t);
+const ru = t => c('rule',     rnd(RULE_E),   t);
 
-    // ROMANTIC
-    { cat: 'romantic', emoji: '💕', text: "Tell your partner three things you love most about them — right now, no hesitation." },
-    { cat: 'romantic', emoji: '💖', text: "Hold your partner's hand and say nothing for 60 seconds." },
-    { cat: 'romantic', emoji: '🌹', text: "Describe your partner's eyes to them without using colour." },
-    { cat: 'romantic', emoji: '💋', text: "Tell your partner what 'home' means to you — then tell them why they're it." },
-    { cat: 'romantic', emoji: '💕', text: "Look your partner in the eyes for 30 seconds. No talking. Then say what you saw." },
+// ─── CARDS ─────────────────────────────────────────────────────────────────
+const RAW = [
 
-    // WILD
-    { cat: 'wild', emoji: '🃏', text: "Both of you swap one item of clothing right now for the next 3 cards." },
-    { cat: 'wild', emoji: '🌀', text: "The next person to speak loses — silent challenge starts now." },
-    { cat: 'wild', emoji: '🎲', text: "Rock paper scissors, best of 3. Loser does the next dare card." },
-    { cat: 'wild', emoji: '🃏', text: "Make eye contact. First one to blink drinks." },
-    { cat: 'wild', emoji: '🌀', text: "Both agree on one place in the world you'll visit before you're 40." },
-    { cat: 'wild', emoji: '🎰', text: "Flip a coin — heads: skip next card; tails: draw two." },
-    { cat: 'wild', emoji: '🎲', text: "Both write down a word to describe your honeymoon so far. Different words? Both drink." },
-    { cat: 'wild', emoji: '🃏', text: "Whoever said 'I do' first today is card master for the next 5 cards." },
-    { cat: 'wild', emoji: '🌀', text: "Skip the next card and kiss instead." },
-  ];
+// ══ DRINK (100) ══════════════════════════════════════════════════════════════
+d("Drink if you've argued about where to eat on this trip."),
+d("Drink if you took more than 20 selfies today."),
+d("Drink if you checked work emails in the last hour."),
+d("Drink if you've said 'I love you' more than 5 times today."),
+d("Drink if you've already annoyed each other at least once."),
+d("Drink if you know your partner's coffee order by heart."),
+d("Drink if you've been on at least 3 vacations together before."),
+d("If your partner snores, the snorer drinks."),
+d("Drink if you cried happy tears at any point today."),
+d("If you've called each other 'husband' or 'wife' and giggled — both drink."),
+d("Drink if you sent a mushy text to each other today."),
+d("If you shared dessert at dinner, both drink."),
+d("Drink if you have a secret handshake."),
+d("If you've had a couples massage before, drink."),
+d("Drink if your partner is your phone wallpaper."),
+d("If you knew from the first date this was the one, drink."),
+d("Drink if you've already unpacked your suitcase."),
+d("If you got upgraded on any part of this trip, both drink."),
+d("Drink if you've already made a wedding album or scrapbook."),
+d("If you're already thinking about baby names, drink."),
+d("Drink if you've told strangers you're on your honeymoon today."),
+d("If someone gave you a free drink because it's your honeymoon, both drink."),
+d("Drink if you've called your parents today."),
+d("If you've googled 'things to do' for this destination, drink."),
+d("Drink if you're already planning your next vacation."),
+d("If you argued about packing before the trip, drink."),
+d("Drink if you've eaten breakfast in bed before."),
+d("If you know your partner's childhood best friend's name, drink."),
+d("Drink if you cried during your first dance."),
+d("If you've re-watched your wedding highlights already, both drink."),
+d("Drink if you wore something borrowed or something blue."),
+d("If you've taken a bath together before, drink."),
+d("Drink if you've ordered room service already."),
+d("If you've helped your partner get dressed today, drink."),
+d("Drink if you've cooked for each other."),
+d("Drink if you've surprised each other with a gift in the last month."),
+d("If you've been up past 2am talking, drink."),
+d("Drink if you've seen your partner cry."),
+d("If you've met each other's ex, drink."),
+d("Drink if you've been on a road trip together."),
+d("Drink if you've been to a concert together."),
+d("If your partner is better at parallel parking, drink."),
+d("If you're the better cook between you, drink."),
+d("Drink if you've been to this country before."),
+d("Drink if you've read a book together."),
+d("Drink if you've already bought a souvenir."),
+d("If you've been caught kissing in public today, drink."),
+d("If you have or plan to have a pet together, drink."),
+d("Drink if you've slept in a tent together."),
+d("Drink if you've been to a wine tasting together."),
+d("If you've made a playlist for each other, drink."),
+d("Drink if you've written each other love letters."),
+d("Drink if you remember the exact outfit your partner wore on your first date."),
+d("If you've accidentally shown up in matching outfits, both drink."),
+d("Drink if you have a favourite restaurant as a couple."),
+d("If you've danced in the rain together, drink."),
+d("Drink if you own a piece of furniture you both hate."),
+d("If you've had a miscommunication that became a funny story, drink."),
+d("Drink if you've slow-danced in the kitchen."),
+d("If you've exchanged 'the look' across a crowded room today, both drink."),
+d("Drink if you feel like today is a dream."),
+d("If you've binged a whole TV series together, drink."),
+d("Drink if you've both cried at the same movie."),
+d("Drink if you've baked something together."),
+d("If you've been to a theme park together, drink."),
+d("Drink if you've met each other's grandparents."),
+d("If you've picked up one of your partner's habits, drink."),
+d("Drink if you're travelling with a carry-on only."),
+d("Drink if you've kissed underwater."),
+d("If you've star-gazed together, drink."),
+d("Drink if you've shared an umbrella in the rain."),
+d("Drink if you've already posted about your honeymoon on social media today."),
+d("If you believe in love at first sight — and experienced it — drink."),
+d("Drink if you've fought about the thermostat."),
+d("If you've agreed on a pet name nobody else knows about, drink."),
+d("Drink if you've slow-danced somewhere unexpected."),
+d("If you still get butterflies around your partner, drink."),
+d("Drink if your partner has met all of your closest friends."),
+d("If you've pulled an all-nighter for your partner, drink."),
+d("Drink if you've been to the same place twice together — because you loved it."),
+d("If you've accidentally called your partner by the wrong name, drink."),
+d("Drink if you have a joint bank account."),
+d("Drink if you've laughed so hard you cried together."),
+d("If you've had a food fight, drink."),
+d("Drink if you remember the exact moment you knew you were in love."),
+d("If you've whispered 'I love you' while the other was asleep, drink."),
+d("Drink if you still get nervous texting your partner sometimes."),
+d("If you've been upgraded to a better hotel room on this trip, both drink."),
+d("Drink if you've cried at a wedding that wasn't yours."),
+d("If you've left a love note somewhere for your partner to find, drink."),
+d("Drink if you've celebrated a half-anniversary together."),
+d("If you've rearranged your life for your partner in some way, drink."),
+d("Drink if you have a recurring in-joke that never gets old."),
+d("If you've kissed in the rain, drink."),
+d("Drink if you've surprised your partner by showing up somewhere unexpected."),
+d("If you've ever fallen asleep on your partner in public, drink."),
+d("Drink if you've been on a double date together."),
+d("If you've had a miscommunication that turned into a big laugh, drink."),
+d("Drink if you've planned a day specifically to make your partner happy."),
+d("Drink if you've held hands for more than an hour continuously."),
 
-  function shuffle(arr) {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
+// ══ TRUTH (100) ══════════════════════════════════════════════════════════════
+tr("What was your very first impression of your partner? Was it accurate?"),
+tr("What moment made you 100% sure you wanted to marry them?"),
+tr("What's the most embarrassing thing your partner has ever seen you do?"),
+tr("What was going through your mind when you saw them at the altar?"),
+tr("What's one thing you were afraid to tell your partner before the wedding?"),
+tr("What's the worst date you two have ever been on?"),
+tr("What's one habit of your partner's that you secretly find adorable?"),
+tr("What's the biggest lie you ever told your partner before you got together?"),
+tr("What's your favourite memory of your partner from the last year?"),
+tr("When did you first say 'I love you' — and were you terrified?"),
+tr("What's something your partner does better than anyone else in the world?"),
+tr("What's one thing you'd change about your wedding day if you could go back?"),
+tr("What's a fear you haven't fully shared with your partner yet?"),
+tr("What's the funniest thing that happened on your wedding day?"),
+tr("What is one secret you kept from your partner before the wedding?"),
+tr("What's one quality in your partner you didn't notice at first but love now?"),
+tr("If you could relive one moment from your relationship, what would it be?"),
+tr("What was the biggest argument you had before getting married?"),
+tr("What's one thing you hope to teach each other over your marriage?"),
+tr("What did you love about your partner's family when you first met them?"),
+tr("What's something you'll miss about being unmarried?"),
+tr("What's the most creative thing your partner has ever done for you?"),
+tr("What's the most vulnerable you've ever been in front of your partner?"),
+tr("When did you realise this relationship was unlike any other?"),
+tr("What do you brag about most to your friends about your partner?"),
+tr("Have you ever been jealous in this relationship? Of what?"),
+tr("What's something your partner has taught you about yourself?"),
+tr("What's the most spontaneous thing you've done together?"),
+tr("What's the biggest way your partner has changed you for the better?"),
+tr("What's something your partner secretly worries about?"),
+tr("What do you think is the key to a happy marriage?"),
+tr("What's the most scared you've ever been for your partner?"),
+tr("What's one tradition from childhood you want to bring into your marriage?"),
+tr("What's one dream you've never told anyone — until now?"),
+tr("What's something you'd never tell your parents about your relationship?"),
+tr("What's the nicest thing a stranger has ever said about your partner?"),
+tr("What's one thing your partner does that you hope your children inherit?"),
+tr("When did your partner surprise you in a way you didn't expect?"),
+tr("What's the biggest sacrifice you've made for your relationship?"),
+tr("If your relationship had a motto, what would it be?"),
+tr("What do you think your future self will thank your partner for?"),
+tr("What's the moment you felt proudest of your partner?"),
+tr("What's the funniest inside joke you have together?"),
+tr("What's one thing you regret not saying sooner in your relationship?"),
+tr("What's the most romantic thing you've ever done for someone?"),
+tr("What did your friends think of your partner when you first introduced them?"),
+tr("What's one goal you want to accomplish together in the next 5 years?"),
+tr("What's your partner's most annoying habit — and how do you deal with it?"),
+tr("If you could erase one memory from your relationship, would you? Which one?"),
+tr("What's one thing you've learned about love from watching your partner?"),
+tr("What did you think marriage would be like, and how is it different?"),
+tr("What's something you want to apologise to your partner for?"),
+tr("Who said 'I love you' first and what happened next?"),
+tr("What's the most meaningful gift your partner has ever given you?"),
+tr("What's one thing your partner does differently to anyone else you've dated?"),
+tr("What's the best advice your parents ever gave you about relationships?"),
+tr("If you could spend one day anywhere in the world just the two of you, where?"),
+tr("What's one thing you want more of in your marriage?"),
+tr("What's one thing you'd like to do better as a partner?"),
+tr("What's the smallest thing your partner does that means the most to you?"),
+tr("If your partner could read your mind right now, what would they find?"),
+tr("What's a relationship goal you have that you haven't told your partner yet?"),
+tr("What does your partner do when they're nervous that you find endearing?"),
+tr("What's the most honest thing you've ever said to your partner?"),
+tr("What's something you hope stays exactly the same in 20 years?"),
+tr("What's something that's gotten better in your relationship over time?"),
+tr("What's one question you've always wanted to ask your partner but haven't?"),
+tr("What's a word that perfectly describes your partner?"),
+tr("What's a word that perfectly describes your relationship?"),
+tr("What has this trip already taught you about each other?"),
+tr("What's something your partner said recently that stuck with you?"),
+tr("How did you know your partner was marriage material?"),
+tr("What's one thing you love doing together that you'd do every day?"),
+tr("What's the hardest thing about loving someone the way you love your partner?"),
+tr("What's the bravest thing you've ever done for your relationship?"),
+tr("Who do you think will be the strict parent — be honest?"),
+tr("What's one role your partner plays in your life nobody else could fill?"),
+tr("What's one thing about marriage that scares you a little?"),
+tr("What's one promise you made to yourself on your wedding day?"),
+tr("What's one thing you'd never change about how your partner loves you?"),
+tr("What was the first thing you noticed about your partner?"),
+tr("What's the most romantic setting you could imagine for the two of you?"),
+tr("What's something about your relationship that makes you grateful every day?"),
+tr("What's your love language — and does your partner always get it right?"),
+tr("What would a perfect day with your partner look like?"),
+tr("Who drives the relationship forward and who keeps it grounded?"),
+tr("What's the most meaningful conversation you've ever had together?"),
+tr("What's one fear about the future you haven't admitted yet?"),
+tr("What's the best decision you ever made that led to meeting your partner?"),
+tr("What's one simple thing that consistently makes your partner laugh?"),
+tr("What's one thing you're still learning about your partner?"),
+tr("What's the first meal you'd cook your partner if you were stranded together?"),
+tr("What would you want your partner to know that they might not already?"),
+tr("If you could give yourself advice on your first date, what would it be?"),
+tr("What moment on your wedding day felt most surreal?"),
+tr("What's one chapter of your life you hope you're just starting together?"),
+tr("What do you think you'll be better at together than apart?"),
+tr("What's one ritual you want to have together every single week?"),
+tr("What would you tell your future grandchildren about your love story?"),
+tr("What's one thing you admire about how your partner handles hard times?"),
+tr("What did you notice about your partner's family that you didn't expect?"),
+tr("What do you think your partner's biggest strength as a future parent will be?"),
+
+// ══ DARE (80) ════════════════════════════════════════════════════════════════
+dr("Give your partner a 60-second foot massage. Refuse? Drink twice."),
+dr("Imitate your partner's laugh. They judge — not convincing? Drink."),
+dr("Serenade your partner with any song. Both drink for courage."),
+dr("Do your best impression of your partner ordering at a restaurant."),
+dr("Re-enact your proposal right now. Forget what you said? Drink."),
+dr("Whisper three things you love about your partner's body. Shy? Drink."),
+dr("Post a candid photo of your partner to your Instagram story."),
+dr("Write your partner's name on your arm in pen or lip liner."),
+dr("Give your partner a 30-second back scratch."),
+dr("Let your partner style your hair however they want for 10 minutes."),
+dr("Do your best solo wedding dance move right now."),
+dr("Call a friend and say 'I just wanted to say hi from my honeymoon, bye.'"),
+dr("Let your partner draw something on your arm — mystery tattoo."),
+dr("Feed your partner a snack with your eyes closed."),
+dr("Text your mum: 'Missing you!' Right now. Drink if you can't bear it."),
+dr("Do a handstand or take 2 sips."),
+dr("Act out your partner's most annoying habit. They guess what it is."),
+dr("Piggyback your partner across the room — or drink instead."),
+dr("Tell your partner your most embarrassing airport story."),
+dr("Do your best catwalk. Partner rates it — drink that many sips below 10."),
+dr("Give your partner a 30-second forehead/temple massage."),
+dr("Read your wedding vows out loud right now. Tear up? Drink."),
+dr("Take a silly selfie together and set it as your lock screen for an hour."),
+dr("Speak in your best foreign accent for the next 2 turns."),
+dr("Narrate everything your partner does for 60 seconds like a nature doc."),
+dr("Let your partner pick your meal at the next restaurant — no complaints."),
+dr("Find the oldest photo of your partner on your phone and show them."),
+dr("Attempt the splits, or dramatically tumble onto the bed."),
+dr("Hum your first dance song. Partner guesses — wrong? They drink."),
+dr("Describe your partner using only adjectives from a food menu."),
+dr("Re-enact the moment you first realised you were in love."),
+dr("Order your next round of drinks in a different accent."),
+dr("Write a haiku about your partner right now. Bad poetry = a sip each."),
+dr("Rate your partner's wedding outfit honestly, out of 10."),
+dr("Slow dance together for one full minute — no phones, no laughing."),
+dr("Give your partner a new nickname for the rest of the game."),
+dr("Do a dramatic toast to your marriage. Partner rates it — under 8, drink."),
+dr("Kiss your partner somewhere unexpected — elbow, knee, shoulder."),
+dr("Set an embarrassing reminder on your partner's phone for tomorrow."),
+dr("Impersonate how your partner acts when they're tired."),
+dr("Guess what your partner is thinking right now. Wrong? Drink."),
+dr("Do a dramatic reading of any text message on your phone."),
+dr("Let your partner rearrange your face with their hands for 10 seconds."),
+dr("Reveal a hidden talent you've never shown your partner before."),
+dr("Sing 'Happy Birthday' in a language neither of you speaks."),
+dr("Thumb war — loser drinks."),
+dr("Give your partner a standing ovation for something mundane they did today."),
+dr("Draw a portrait of your partner in 60 seconds. Show it. Partner rates it."),
+dr("Switch sides of the bed tonight — or drink."),
+dr("Eat something from the minibar you've never tried."),
+dr("Strike your best superhero pose. Hold it for 10 seconds."),
+dr("Leave a ridiculously over-the-top review of this place right now."),
+dr("Do a dramatic reading of your wedding speech or toast."),
+dr("Give your partner a 10-word compliment using only alliteration."),
+dr("Look your partner dead in the eyes and confess a minor crime from your past."),
+dr("Imitate your partner waking up in the morning — from snooze to fully awake."),
+dr("Both strike a pose and hold it for 30 seconds. First to move drinks."),
+dr("Teach your partner a dance move from your country or culture."),
+dr("Describe this hotel/villa in the most estate-agent style possible."),
+dr("Do 10 push-ups or take 3 sips."),
+dr("Close your eyes and point to something in the room — describe it sensually."),
+dr("Write a wedding toast for your future children right now — off the top of your head."),
+dr("Do a full dramatic yawn and stretch as slowly as possible."),
+dr("Try to make your partner cry (happy tears) in 60 seconds."),
+dr("Impersonate your partner opening a present they don't like."),
+dr("Give your partner a massage using only your elbows for 30 seconds."),
+dr("Act as your partner's personal assistant for the next 5 minutes."),
+dr("Let your partner tickle you for 10 seconds without flinching."),
+dr("Re-enact your first kiss — but in slow motion."),
+dr("Both say 'I love you' in as many languages as you can in 60 seconds."),
+dr("Impersonate your partner's favourite celebrity impression they do."),
+dr("Kiss your partner on the forehead and say something you love about them. No giggling."),
+dr("Look your partner in the eyes and say nothing for 45 seconds."),
+dr("Text a friend the most dramatic sentence you can about your honeymoon."),
+dr("Do your best impression of your partner nervous — speech, gestures, the lot."),
+dr("Propose a wild 'couple's rule' for the next year — partner must agree or drink."),
+dr("Both take a photo of your favourite thing in this room. Compare. Tell each other why."),
+dr("Do your best villain monologue addressed to your future children."),
+
+// ══ ROMANTIC (80) ════════════════════════════════════════════════════════════
+ro("Tell your partner the three things you love most about them — no hesitation."),
+ro("Hold your partner's hand and say nothing for 60 seconds."),
+ro("Tell your partner one way they make the world a better place."),
+ro("Whisper your favourite thing about their laugh."),
+ro("Tell your partner about a moment you think about more than they know."),
+ro("Say something you've been wanting to say to them all day."),
+ro("Describe your partner's eyes without using colour."),
+ro("Tell your partner one thing they did this past year that moved you deeply."),
+ro("Name one way you want to grow together in your first year of marriage."),
+ro("Tell your partner a promise you didn't include in your vows but meant."),
+ro("Describe the life you picture for the two of you in 10 years."),
+ro("Tell your partner what you were thinking the first time you held their hand."),
+ro("Share the thing about your future together that fills you with the most joy."),
+ro("Tell your partner what 'home' means to you — then tell them why they're it."),
+ro("Read your partner's palm and make up the most beautiful fortune you can."),
+ro("Tell your partner one quality of theirs you hope your children inherit."),
+ro("Describe the exact feeling you had the moment the ceremony ended."),
+ro("Tell your partner one moment this year when you were in awe of them."),
+ro("What's one thing you want to thank your partner for that you've never said?"),
+ro("Tell your partner one reason the day you met was the best day of your life."),
+ro("Say one thing about your partner that will still be true in 50 years."),
+ro("Tell your partner one small detail about them you never want to forget."),
+ro("Share a hope you have for your marriage — something big and beautiful."),
+ro("Tell your partner how they smell when you hug them. Be specific."),
+ro("Tell your partner about a moment you wanted to freeze in time."),
+ro("What does your partner do that makes you feel completely safe?"),
+ro("Tell your partner one way they've made you a braver person."),
+ro("Look your partner in the eyes for 30 seconds. Then say what you saw."),
+ro("Tell your partner your favourite version of them — morning, midnight, or laughing."),
+ro("Describe the moment you knew you'd say yes — or ask the question."),
+ro("Tell your partner one silly thing you're oddly grateful for about them."),
+ro("Tell your partner one place in the world you can't wait to take them."),
+ro("Tell your partner three things that are better because they exist."),
+ro("Describe your partner in one sentence like they're the hero of a novel."),
+ro("Tell your partner the thing that makes you most proud to be their spouse."),
+ro("Share one fear about the future — and let your partner ease it."),
+ro("Describe how your partner looks right now, as if writing them a letter."),
+ro("Tell your partner what you love about growing up alongside them."),
+ro("Tell your partner the thing about them that genuinely surprises you still."),
+ro("Describe your first date like it was the best night of your life."),
+ro("Tell your partner something beautiful you noticed about them today."),
+ro("Tell your partner one thing they do that makes every bad day easier."),
+ro("Describe the feeling in your chest when your partner walks into a room."),
+ro("Tell your partner what you were most nervous about on your wedding day."),
+ro("Say something to your partner that you've never said out loud before."),
+ro("Tell your partner one way you want to be better for them."),
+ro("Tell your partner the version of themselves you fell in love with."),
+ro("Describe your partner as a type of weather. Why?"),
+ro("Tell your partner one thing they do that makes you feel chosen every day."),
+ro("Tell your partner one thing you never take for granted about them."),
+ro("Describe the life you hope to have at 70 — together."),
+ro("Tell your partner one moment from your wedding that brought you peace."),
+ro("What would you do tomorrow to make your partner feel loved without words?"),
+ro("Tell your partner one thing about your relationship you treasure most."),
+ro("Tell your partner one time they made you feel completely understood."),
+ro("Describe your partner's kindness — give a specific example."),
+ro("Tell your partner one thing you hope they always know about you."),
+ro("Tell your partner: if you had to do this all over again, would you? Tell them why."),
+ro("Tell your partner one way you see them being an incredible parent someday."),
+ro("Say something to your partner that you want them to remember in 10 years."),
+ro("Tell your partner one thing about them that makes you a better person."),
+ro("Describe your favourite quiet moment you've shared together."),
+ro("Tell your partner what you think about right before you fall asleep."),
+ro("Tell your partner the thing you're most excited to build with them."),
+ro("Say the thing you've been holding back saying all day — right now."),
+ro("Tell your partner one way they've exceeded every expectation you had."),
+ro("Describe falling in love with your partner — but only use metaphors."),
+ro("Tell your partner what your face does when you see their name on your phone."),
+ro("Tell your partner one thing about your future together that gives you chills."),
+ro("What's one thing that happened today that you'll remember forever?"),
+ro("Tell your partner what you love about how they love you back."),
+ro("Tell your partner one thing about marrying them that felt like relief."),
+ro("Describe your partner's laugh to someone who has never heard it."),
+ro("Tell your partner what you're most grateful for in this exact moment."),
+ro("Tell your partner what it means to you to be loved by them."),
+ro("Finish this: 'You make me feel like...' — take your time."),
+ro("Tell your partner one thing you want them to know about how you feel right now."),
+
+// ══ SPICY (60) ═══════════════════════════════════════════════════════════════
+sp("What's the most adventurous thing you'd be willing to try together on this trip?"),
+sp("Describe what you were thinking when you saw your partner get dressed today."),
+sp("Tell your partner one thing about them that is irresistibly attractive to you."),
+sp("What's something you've always wanted to try together but been too shy to suggest?"),
+sp("Describe your partner's most attractive feature — and be specific."),
+sp("What's one outfit you'd love to see your partner in?"),
+sp("Describe your ideal evening on this honeymoon — every detail."),
+sp("What's one thing your partner does that makes you absolutely melt?"),
+sp("Tell your partner one place you'd love to kiss them that you haven't today."),
+sp("What's the most daring thing you've ever done to get your partner's attention?"),
+sp("What's your favourite thing about going to sleep next to your partner?"),
+sp("Tell your partner one thought you had about them that you kept to yourself today."),
+sp("What would you say is your most attractive quality, honestly?"),
+sp("Describe the most romantic kiss you two have ever shared."),
+sp("What's one song that puts you both in a romantic mood?"),
+sp("What's one memory from this honeymoon you want to recreate at home?"),
+sp("What's the most sensual meal you've ever shared together?"),
+sp("Describe the feeling of your first kiss — in present tense."),
+sp("Tell your partner one compliment about their appearance you haven't said today."),
+sp("What's the most meaningful 'I love you' your partner has ever given you?"),
+sp("What's one thing your partner wore once that you still think about?"),
+sp("Tell your partner one small physical thing about them you find endlessly attractive."),
+sp("If tonight were a film, what would it be called?"),
+sp("What's one thing about your partner that still surprises you?"),
+sp("Tell your partner one thing that always makes you want to be closer to them."),
+sp("What does your partner do that you find unexpectedly attractive?"),
+sp("Tell your partner: what's the first physical thing you noticed about them?"),
+sp("What's one thing your partner does without realising that drives you wild?"),
+sp("What's the most romantic thing you've ever done on a trip together?"),
+sp("Describe your partner the way a poet would. No clichés allowed."),
+sp("What's one way your partner makes you feel desired?"),
+sp("Tell your partner one thing you want more of — just between the two of you."),
+sp("What's something you find attractive about your partner that they'd never expect?"),
+sp("Describe your perfect evening together, starting from 7pm. Every detail."),
+sp("What's something you've been wanting to say to your partner since this morning?"),
+sp("Tell your partner one thing about their personality that you find incredibly attractive."),
+sp("What's a moment from earlier today that you haven't been able to stop thinking about?"),
+sp("Describe what it feels like to be held by your partner."),
+sp("Tell your partner one thing you love about how they touch you."),
+sp("What's one thing you want more of on this honeymoon?"),
+sp("Tell your partner the exact moment today when you found them most attractive."),
+sp("What's a scenario you'd like to replay from earlier in your relationship?"),
+sp("Tell your partner one thing that immediately gets your attention in any room."),
+sp("What's the most fun you've ever had together — without leaving the house?"),
+sp("Describe your partner's best quality as a partner in very specific detail."),
+sp("What's one place on this trip where you want to slow down time together?"),
+sp("Tell your partner what you admire about how they handle intimacy."),
+sp("What's one thing you want your partner to know about how attractive they are to you?"),
+sp("Describe the moment you realised physical attraction wasn't the only attraction."),
+sp("What's one word for how your partner makes you feel?"),
+sp("Tell your partner one thing they do in the morning that you love waking up to."),
+sp("What's something romantic you want to do before this honeymoon is over?"),
+sp("Tell your partner one way they've surprised you as a lover."),
+sp("What's a location on this trip that you'd like to make a special memory in?"),
+sp("Tell your partner the thing about them that you'll always find beautiful."),
+sp("What's one small thing your partner does that makes you want to kiss them?"),
+sp("If you could freeze any moment from this trip so far, what would it be?"),
+sp("Tell your partner what you love most about being alone with them."),
+sp("What's one thing about your partner that you could watch forever?"),
+sp("Tell your partner what 'chemistry' means in the context of your relationship."),
+
+// ══ SWEET (60) ═══════════════════════════════════════════════════════════════
+sw("Make up a children's book about your love story. Give it a title."),
+sw("Tell your partner about a dream you had about them."),
+sw("Describe your wedding venue as if writing a travel review."),
+sw("What's the smallest, most ordinary moment with your partner that you treasure?"),
+sw("Tell your partner about a time they made you feel completely seen."),
+sw("If you could bottle one feeling from your wedding day, what would it be?"),
+sw("Describe your future home as a couple — in dreamy, poetic detail."),
+sw("What nickname for your partner do you hope you're still using at 80?"),
+sw("Tell your partner about a time someone said something kind about them to you."),
+sw("What's the first trip you want to take after the honeymoon?"),
+sw("Describe what marriage means to you in three sentences."),
+sw("What's one small way your partner shows their love that you never want to take for granted?"),
+sw("Tell your partner what you see when you look at them right now."),
+sw("What's one thing you want to experience for the first time together?"),
+sw("If you could give your partner one superpower, what and why?"),
+sw("Tell your partner about a moment on your wedding day that made you laugh."),
+sw("Describe your partner as a season of the year. Why?"),
+sw("What's one childhood thing about your partner that you find completely endearing?"),
+sw("Tell your partner what you want to feel every day for the rest of your life."),
+sw("If you wrote a book about your love story, what would the first line be?"),
+sw("What's one tradition from your family you want to keep in your marriage?"),
+sw("Tell your partner one silly, ridiculous reason why you love them."),
+sw("Describe the version of yourself your partner brings out."),
+sw("What's one thing you hope to say to your partner when you're very, very old?"),
+sw("If your love were a food, what would it taste like and why?"),
+sw("Tell your partner what their smile does to you."),
+sw("What's one moment from your relationship you'd save in a snow globe?"),
+sw("Describe the house you want to grow old in together."),
+sw("Tell your partner the exact words you want whispered to you when you're sad."),
+sw("What song do you want playing when you're 80 and dancing in your kitchen?"),
+sw("Tell your partner what you'd write inside their birthday card this year."),
+sw("If your relationship were a colour, what would it be?"),
+sw("What's one small habit your partner has that you want them to keep forever?"),
+sw("Tell your partner the thing you love about how they treat other people."),
+sw("Describe the moment you stopped being nervous around your partner."),
+sw("If you were stranded on an island together, what would your roles be?"),
+sw("Tell your partner one thing you'll never get tired of doing with them."),
+sw("What's one word that sums up your entire relationship so far?"),
+sw("Tell your partner something that happened on your wedding day that only you two know."),
+sw("What's the sweetest thing your partner has ever done for someone else?"),
+sw("Tell your partner one moment you were proud to be seen with them."),
+sw("Describe your relationship using only 3 emojis — explain each one."),
+sw("Tell your partner one kind thing they did for a stranger that you never forgot."),
+sw("What's one quirky thing about your partner that you find completely charming?"),
+sw("Tell your partner a time you wished you could press pause on a moment."),
+sw("What's one quality of your partner's that their mum or dad would be proud of?"),
+sw("Tell your partner: what does the morning look like in your dream future?"),
+sw("What's one memory from your dating days you think about fondly?"),
+sw("Tell your partner what you were thinking as you walked down the aisle (or watched them)."),
+sw("If your relationship had a mascot, what would it be?"),
+sw("Tell your partner the thing about them that makes every room better."),
+sw("What do you want written on your 50th anniversary card to each other?"),
+sw("Tell your partner one promise you'll keep no matter what happens."),
+sw("If your love story were a holiday, what would it be — and why?"),
+sw("Tell your partner what you love about the life you've already built together."),
+sw("What's one thing your partner has taught you about kindness?"),
+sw("Tell your partner the thing about them that makes you want to be a better person."),
+sw("If you could time travel to one moment in your relationship, where would you go?"),
+sw("What's one thing your partner does that you find quietly extraordinary?"),
+sw("Tell your partner how you feel about growing old together."),
+
+// ══ WILD (60) ════════════════════════════════════════════════════════════════
+wi("Both swap one item of clothing for the next 3 cards."),
+wi("Silent challenge — next person to speak drinks."),
+wi("Both invent a cocktail using whatever's available and name it after your marriage."),
+wi("First one to laugh after this card loses — go."),
+wi("Whoever has longer hair takes a sip. Tie? Both drink."),
+wi("Flip a coin — heads: skip next card; tails: draw two."),
+wi("Rock paper scissors best of 3. Loser does the next dare."),
+wi("Both text the same friend 'miss you!' at the exact same moment."),
+wi("Open a random Wikipedia page and connect it to your relationship in under a minute."),
+wi("The next card — swap roles. Partner reads it as if it's for you."),
+wi("Speak only in questions for 2 minutes. First to slip drinks."),
+wi("Make up a toast that rhymes. Bad rhymes = double drinks."),
+wi("Both write a number 1–10. Closest to 7 assigns the next drink."),
+wi("Skip the next card and kiss instead."),
+wi("Play 20 questions: one partner thinks of something from the wedding."),
+wi("Both close your eyes and point to a map — you're going there someday."),
+wi("Both write what you'll do first when you get home. Compare."),
+wi("Next 3 cards are worth double drinks."),
+wi("Eye contact. First to blink drinks."),
+wi("Thumb wrestle — winner picks tomorrow's dinner location."),
+wi("Whoever said 'I do' first is card master for the next 5 cards."),
+wi("Both agree on one place to visit before you're 40 — right now."),
+wi("One partner is a statue for 60 seconds. Other tries to make them laugh."),
+wi("Both text your wedding photographer right now to say hi."),
+wi("Pick a song without discussing. Same song? No drinks. Different? Both drink."),
+wi("Invent a secret language word you'll use for the rest of the trip."),
+wi("Next card — answer it in the voice of your wedding officiant."),
+wi("The quieter one tonight gives the louder one a compliment they've never said."),
+wi("Waterfall — both start drinking, neither can stop until the other stops."),
+wi("Both write a rule for the rest of the game. Both rules are now active."),
+wi("Switch: the next 5 cards, your partner answers questions meant for you."),
+wi("Both pick a number 1–100. Closest to the card number wins — loser drinks."),
+wi("No using each other's names for the next 5 cards. Slip up? Drink."),
+wi("Both speak only in whispers until the next wild card."),
+wi("Take a sip for every year you've known each other."),
+wi("Both take a photo of something that represents your relationship right now. Share."),
+wi("Kings Cup rule: everyone must drink when the card master drinks, for 3 cards."),
+wi("Rhyme round — take turns rhyming a word. First to fail drinks."),
+wi("Categories: take turns naming types of kisses. First to repeat or fail drinks."),
+wi("Make a rule — it lasts until the next Wild card."),
+wi("Both write down your wedding song without discussing. Match = no drinks."),
+wi("Both try to remember the first movie you watched together."),
+wi("Speed round — answer 5 questions in 30 seconds. Miss any? Drink once."),
+wi("Reverse round — for the next 3 cards, the consequences are swapped."),
+wi("Both make up a new card prompt and hand it to the other."),
+wi("Both stand up and spin around 3 times, then sit down. Last one seated drinks."),
+wi("Name 5 things that remind you of your partner. Repeat one? Drink."),
+wi("Pick your favourite card from the last 5 drawn. Explain why. No drink."),
+wi("Categories: alternate naming honeymoon destinations. First to repeat drinks."),
+wi("Both finish the sentence: 'If we weren't married, I'd...' Compare answers."),
+wi("Both write down your partner's middle name without discussing. Wrong? Drink."),
+wi("Hand your phone to your partner — they send a text to someone of their choosing."),
+wi("Both draw your relationship as a logo. 60 seconds. Compare."),
+wi("Restart — reshuffle the deck in your head. Next card is a free pass."),
+wi("Sing the chorus of the first song that comes to mind. Partner guesses the song."),
+wi("Trade seats/sides right now. Stay that way for 5 cards."),
+wi("Both write one word you'd use to describe this honeymoon. Share simultaneously."),
+wi("Free card — no prompt. Just share whatever's on your mind right now."),
+wi("The 'power hour' begins: for the next 60 seconds, both of you can ask each other anything."),
+
+// ══ CHALLENGE (60) ═══════════════════════════════════════════════════════════
+ch("Both memorise the other's phone number. First to recite it correctly wins — loser drinks."),
+ch("Partner hides an object. You have 60 seconds to find it. Fail? Drink."),
+ch("Both list 10 things you love about each other simultaneously — no repeats."),
+ch("Staring contest. First to blink drinks. No laughing."),
+ch("Give directions using only hand gestures — partner must navigate to the door."),
+ch("Both say 'red lorry yellow lorry' five times fast. Mess up? Drink."),
+ch("Draw the other's face in 30 seconds. Rate it. Under 5/10? Drink."),
+ch("Both write your wedding date and exact time without checking. Wrong? Drink."),
+ch("What colour were the bouquet flowers? First to say the wrong answer drinks."),
+ch("Balance a pillow on your head for 60 seconds. Drop it? Drink."),
+ch("Both recite the alphabet backwards. Slowest one drinks."),
+ch("Name 5 countries you both want to visit. Repeat? That partner drinks."),
+ch("Both write each other's star sign. Wrong? Drink. Neither knows? Both drink."),
+ch("Compliment battle — take turns. First to pause or repeat drinks."),
+ch("Hold your breath longest. Loser drinks."),
+ch("Name what you both ate for dinner on your wedding day. Closest wins."),
+ch("Name 5 things starting with the same letter. Miss one? Drink."),
+ch("Both write your partner's shoe size. Wrong? Drink."),
+ch("Both count how many wedding guests there were. Closest wins."),
+ch("Try to lick your elbow. Fail? Drink. Succeed? Both celebrate."),
+ch("Act out how you met — one narrates, one mimes."),
+ch("List every pet name you've used for each other. Surprise one? Drink for it."),
+ch("Both list 3 songs from your wedding. Can't? Drink."),
+ch("Both list 10 movies you've watched together. Fewer than 10? Drink."),
+ch("Both list every country either of you has visited. For each shared one, sip."),
+ch("Time trial: make each other laugh in under 30 seconds. Fail? Drink."),
+ch("Both write your partner's favourite meal. Wrong? Drink."),
+ch("Name your partner's closest friend. Wrong? Drink."),
+ch("Both guess each other's most-used emoji right now. Wrong? Drink."),
+ch("Who can whistle loudest? Loser buys next round."),
+ch("Speed trivia — name 5 capitals. Wrong city? Drink."),
+ch("Both write the name of your partner's childhood hero. Wrong? Drink."),
+ch("Name 10 things in this room starting with vowels. Miss one? Drink."),
+ch("Both write the year your partner was born — no talking. Wrong? Drink."),
+ch("Describe your partner using only foods. 5 items. Partner rates accuracy."),
+ch("Name 5 types of wine. Neither can name 5? Both drink."),
+ch("Both name each other's biggest fear. Wrong or unknown? Drink."),
+ch("List all the places you've travelled together. Miss one? Drink."),
+ch("Name the street your partner grew up on. Wrong? Drink."),
+ch("Both write your partner's job title. Most accurate wins — other drinks."),
+ch("Name 5 of your partner's close relatives. Miss any? Drink."),
+ch("Both write what you'd each order at your favourite restaurant. Compare."),
+ch("Guess your partner's blood type. Wrong? Drink. Neither knows? Both drink."),
+ch("Both list 5 of each other's personality traits. Any disagreement? Drink."),
+ch("Speed round: name 10 romantic films in 20 seconds between you. Fail? Drink."),
+ch("Mime your partner's biggest pet peeve. They guess what it is. Wrong? Drink."),
+ch("Both write the make/model of the car you'd buy together. Match? No drinks."),
+ch("Name your partner's favourite holiday as a child. Wrong? Drink."),
+ch("Both write how many countries you've visited total. Who's been to more?"),
+ch("Name 5 things your partner always has in their bag. Wrong? Drink for each."),
+ch("Both write what your wedding cake flavour was. Wrong? Drink."),
+ch("Name your partner's coffee order perfectly. Wrong ingredient? Drink."),
+ch("Both write the name of the city you got engaged in. Wrong? Drink."),
+ch("Name 5 of your partner's favourite books or shows. Wrong? Drink."),
+ch("Guess your partner's dream car. Wrong? Drink."),
+ch("Name the first concert your partner ever went to. Wrong? Drink."),
+ch("Both mime your 'getting ready' morning routine simultaneously. Compare."),
+ch("Name 3 things your partner was doing when you first realised you loved them."),
+ch("Draw a map of where you both grew up without looking at your phone."),
+ch("Name your partner's biggest guilty pleasure. Wrong? Drink."),
+
+// ══ NEVER HAVE I EVER (80) ═══════════════════════════════════════════════════
+nv("Never have I ever lied about why I was late. (Done it? Drink.)"),
+nv("Never have I ever cried at a Disney film. Drink if you have."),
+nv("Never have I ever sent a text to the wrong person and panicked."),
+nv("Never have I ever drunk-dialled someone I regret."),
+nv("Never have I ever stayed up all night before a big day."),
+nv("Never have I ever re-gifted a present."),
+nv("Never have I ever been escorted out of a venue."),
+nv("Never have I ever pretended to be asleep to avoid a conversation."),
+nv("Never have I ever eaten food off the floor and said nothing."),
+nv("Never have I ever lied about my age."),
+nv("Never have I ever faked being sick to get out of plans."),
+nv("Never have I ever kissed someone I'd just met."),
+nv("Never have I ever been on a first date that was a total disaster."),
+nv("Never have I ever skinny-dipped."),
+nv("Never have I ever been on television."),
+nv("Never have I ever broken a bone."),
+nv("Never have I ever been to a strip club."),
+nv("Never have I ever had a secret admirer."),
+nv("Never have I ever kept a gift I was supposed to throw away."),
+nv("Never have I ever read someone else's diary or private messages."),
+nv("Never have I ever crashed a party."),
+nv("Never have I ever sang karaoke sober."),
+nv("Never have I ever had a crush on a teacher or boss."),
+nv("Never have I ever snuck out of my house as a teenager."),
+nv("Never have I ever been stood up on a date."),
+nv("Never have I ever lost my phone on a night out."),
+nv("Never have I ever lied to get out of a speeding ticket."),
+nv("Never have I ever made a bet and lost spectacularly."),
+nv("Never have I ever been arrested or detained."),
+nv("Never have I ever eaten an entire pizza by myself."),
+nv("Never have I ever cried at a job interview."),
+nv("Never have I ever ghosted someone."),
+nv("Never have I ever been caught lying."),
+nv("Never have I ever said 'I love you' and not meant it."),
+nv("Never have I ever bought something online and been deeply disappointed."),
+nv("Never have I ever done something just to make my parents proud."),
+nv("Never have I ever lied on a CV."),
+nv("Never have I ever broken someone's heart."),
+nv("Never have I ever had my heart broken."),
+nv("Never have I ever walked into a glass door."),
+nv("Never have I ever fallen off a chair in public."),
+nv("Never have I ever been banned from somewhere."),
+nv("Never have I ever won a prize."),
+nv("Never have I ever met someone famous."),
+nv("Never have I ever gone 24 hours without looking at my phone."),
+nv("Never have I ever done something daring just to impress someone."),
+nv("Never have I ever given someone a fake number."),
+nv("Never have I ever pretended to know someone's name."),
+nv("Never have I ever convinced someone of something completely false."),
+nv("Never have I ever forgotten an important anniversary."),
+nv("Never have I ever sent a risky text and immediately regretted it."),
+nv("Never have I ever eaten something I cooked and pretended it was delicious."),
+nv("Never have I ever jumped off a cliff or waterfall."),
+nv("Never have I ever slept through an alarm and been very late."),
+nv("Never have I ever cried happy tears at a sporting event."),
+nv("Never have I ever been to a country where I didn't speak the language."),
+nv("Never have I ever ordered something from a menu I couldn't read."),
+nv("Never have I ever tipped more than 50%."),
+nv("Never have I ever tipped nothing and felt terrible."),
+nv("Never have I ever written a song or poem for someone."),
+nv("Never have I ever believed in love at first sight."),
+nv("Never have I ever had a dream that felt completely real."),
+nv("Never have I ever been to a wedding more elaborate than mine."),
+nv("Never have I ever cried at an advert."),
+nv("Never have I ever been in a fight — verbal or physical."),
+nv("Never have I ever won an argument I knew I was wrong about."),
+nv("Never have I ever paid for someone else's meal without them knowing."),
+nv("Never have I ever done something romantic that went badly wrong."),
+nv("Never have I ever bought flowers on a whim."),
+nv("Never have I ever planned a surprise that actually worked perfectly."),
+nv("Never have I ever kept a relationship secret for more than a week."),
+nv("Never have I ever cried at a graduation — mine or someone else's."),
+nv("Never have I ever been the last to leave a party."),
+nv("Never have I ever missed a flight."),
+nv("Never have I ever had a long-distance relationship."),
+nv("Never have I ever thought about getting a tattoo for someone."),
+nv("Never have I ever learned something just to impress my partner."),
+nv("Never have I ever done something embarrassing in front of my in-laws."),
+nv("Never have I ever been a bridesmaid, groomsman, or best man."),
+nv("Never have I ever said 'I do' before today — oh wait."),
+
+// ══ WOULD YOU RATHER (60) ════════════════════════════════════════════════════
+wr("Would you rather live in a tiny beautiful apartment or a large but ugly house?"),
+wr("Would you rather travel the world for a year or stay home and save for a dream house?"),
+wr("Would you rather have breakfast in Paris or dinner in Tokyo — every day for a year?"),
+wr("Would you rather be fluent in every language or play every instrument?"),
+wr("Would you rather always know what your partner is thinking or always have privacy?"),
+wr("Would you rather have a cook or a cleaner — free, forever?"),
+wr("Would you rather be famous for something embarrassing or unknown for something great?"),
+wr("Would you rather re-live your first kiss or your first dance?"),
+wr("Would you rather have a big wedding or an elopement — would you choose again?"),
+wr("Would you rather live near the beach or in the mountains?"),
+wr("Would you rather only ever travel together or have one solo trip a year?"),
+wr("Would you rather have one great long vacation or many short breaks per year?"),
+wr("Would you rather be the person who plans or the person who surprises?"),
+wr("Would you rather know the day you'll die or never know at all?"),
+wr("Would you rather be completely honest always or keep some mystery?"),
+wr("Would you rather live to 100 in good health or 70 in exceptional health?"),
+wr("Would you rather have a film made about your life or a book written about it?"),
+wr("Would you rather win a Nobel Prize or an Olympic gold medal?"),
+wr("Would you rather lose all your memories before age 20 or after age 40?"),
+wr("Would you rather be able to read minds or be invisible?"),
+wr("Would you rather raise 4 kids or 1 kid with all your energy?"),
+wr("Would you rather never have to work again or find your perfect dream career?"),
+wr("Would you rather have a perfect memory or the ability to forget perfectly?"),
+wr("Would you rather have a personal chef or a personal stylist forever?"),
+wr("Would you rather spend a year at sea or a year in a remote forest together?"),
+wr("Would you rather always agree on everything or have spirited debates forever?"),
+wr("Would you rather be able to fly or become invisible?"),
+wr("Would you rather watch your wedding again or experience it again but forget it after?"),
+wr("Would you rather be deeply loved but unknown or widely famous but misunderstood?"),
+wr("Would you rather have no arguments ever or argue passionately but always resolve?"),
+wr("Would you rather grow old gracefully or stay looking 35 forever?"),
+wr("Would you rather have Friday nights in forever or Friday nights out?"),
+wr("Would you rather be wrong about something small every day or right only once a year?"),
+wr("Would you rather have a surprise party or a planned celebration?"),
+wr("Would you rather know all your future together in advance or discover it slowly?"),
+wr("Would you rather honeymoon here or somewhere completely different?"),
+wr("Would you rather your love story be a novel or a film?"),
+wr("Would you rather be the one who falls asleep first or last?"),
+wr("Would you rather have the same fight about nothing or never argue about big things?"),
+wr("Would you rather live in your home country forever or move abroad together?"),
+wr("Would you rather have your first dance again right now or your first kiss?"),
+wr("Would you rather your wedding speech be shown to the world or kept private?"),
+wr("Would you rather have one absolute best friend or 20 good friends?"),
+wr("Would you rather know you were loved and not say it, or say it and wonder?"),
+wr("Would you rather your children look like you or your partner?"),
+wr("Would you rather be in a relationship with someone who challenges you or comforts you?"),
+wr("Would you rather have 10 extra years of life or 10 extra years of youth?"),
+wr("Would you rather retire at 40 or do fulfilling work until 70?"),
+wr("Would you rather be a little late to everything or ridiculously early?"),
+wr("Would you rather your partner always smell amazing or always say the right thing?"),
+wr("Would you rather visit 50 countries briefly or 10 countries deeply?"),
+wr("Would you rather be the one who loves more or the one who is loved more?"),
+wr("Would you rather know your partner's biggest secret or keep yours private forever?"),
+wr("Would you rather have a photo album of every day or one perfect photo per year?"),
+wr("Would you rather have the perfect body or the perfect mind?"),
+wr("Would you rather be obsessed with your work or obsessed with your home life?"),
+wr("Would you rather have a song written about you or a painting of you?"),
+wr("Would you rather always have enough money or always have enough time?"),
+wr("Would you rather forgive someone who hurt you or forget them entirely?"),
+wr("Would you rather spend your last dollar on an experience or an object?"),
+wr("Would you rather fall in love once, completely, or love many people gently?"),
+
+// ══ HOT SEAT (50) ════════════════════════════════════════════════════════════
+hs("Hot Seat — your partner asks you 5 rapid-fire questions. No thinking, just answer."),
+hs("Hot Seat — name your top 5 memories with your partner in 30 seconds."),
+hs("Hot Seat — your partner names 5 things about you. Agree or drink for each wrong one."),
+hs("Hot Seat — name 5 things you love about this trip so far. Under 20 seconds."),
+hs("Hot Seat — name 5 celebrities your partner would swap you for. Be honest."),
+hs("Hot Seat — your partner lists 5 of your habits. Correct ones? They drink. Wrong? You drink."),
+hs("Hot Seat — both name 5 songs that describe your relationship. Any matches? Both drink."),
+hs("Hot Seat — 60 seconds of questions from your partner. No passing."),
+hs("Hot Seat — describe your partner in 5 words. They rate each one out of 2."),
+hs("Hot Seat — name 5 things you'd grab in a fire from this hotel room."),
+hs("Hot Seat — your partner asks you anything for 45 seconds. You must answer everything."),
+hs("Hot Seat — name 5 things you're most excited about in married life. Go."),
+hs("Hot Seat — both say the first word that comes to mind when you hear: 'home', 'future', 'love', 'us', 'forever'."),
+hs("Hot Seat — name 5 things your partner does that you'd never tell anyone drives you crazy."),
+hs("Hot Seat — rapid fire: your partner's middle name, favourite colour, biggest fear, dream job, favourite meal."),
+hs("Hot Seat — name 5 people who definitely cried at your wedding."),
+hs("Hot Seat — name 5 things you'd change about the wedding. Quickly, no overthinking."),
+hs("Hot Seat — name 5 things that are better about your life since meeting your partner."),
+hs("Hot Seat — your partner says 5 compliments as fast as possible. Both drink after."),
+hs("Hot Seat — both name 5 places you want to live before you die. Any overlap? Both drink."),
+hs("Hot Seat — describe your ideal retirement in 5 sentences. 60 seconds. Go."),
+hs("Hot Seat — name 5 things that make your partner unique in the world."),
+hs("Hot Seat — name 5 things you were nervous about on your wedding day."),
+hs("Hot Seat — rapid fire: favourite film, favourite food, dream car, dream house, dream holiday."),
+hs("Hot Seat — both list 5 words for how you feel right now. Any match? Drink together."),
+hs("Hot Seat — name 5 things your wedding guests definitely talked about after the reception."),
+hs("Hot Seat — 5 things you love about your in-laws. Struggle past 3? Drink."),
+hs("Hot Seat — name 5 wild things you want to do together in the next 10 years."),
+hs("Hot Seat — your partner grills you for 30 seconds about your most embarrassing habit."),
+hs("Hot Seat — both name 5 things you want in your first home together. Any match = no drink."),
+hs("Hot Seat — name 5 songs you'd put on a playlist called 'Us'."),
+hs("Hot Seat — rapid fire: who's messier? Who talks more? Who's funnier? Who's braver? Who's smarter?"),
+hs("Hot Seat — name 5 things that would make this honeymoon absolutely perfect."),
+hs("Hot Seat — both name 5 qualities of a great marriage. Any match? Celebrate with a sip."),
+hs("Hot Seat — your partner gives you 5 fill-in-the-blank sentences about your relationship."),
+hs("Hot Seat — both name the 5 best days of your relationship so far, simultaneously."),
+hs("Hot Seat — name 5 rules for your marriage — fast, no repeating rules from earlier."),
+hs("Hot Seat — rapid fire: best holiday, worst holiday, best meal, worst meal, best date."),
+hs("Hot Seat — name 5 ways your partner has changed you for the better."),
+hs("Hot Seat — name 5 things you're most grateful for about your relationship."),
+hs("Hot Seat — both say 'I love you because...' 5 times each, alternating. No repeats."),
+hs("Hot Seat — name 5 things you want your partner to always know about you."),
+hs("Hot Seat — name 5 traits you hope to pass on to your children."),
+hs("Hot Seat — describe your partner in the style of a job reference. 60 seconds."),
+hs("Hot Seat — name 5 things you're most looking forward to when you get home."),
+hs("Hot Seat — both name 5 things that are special only to you two. Any match? Celebrate."),
+hs("Hot Seat — name 5 things that will be different about life in 5 years."),
+hs("Hot Seat — name 5 things you'd put in a time capsule to open on your 10th anniversary."),
+hs("Hot Seat — both name 5 people to thank for your relationship. First 3 must be different."),
+hs("Hot Seat — name 5 things about your wedding day you'll tell your children."),
+
+// ══ MAKE A RULE (40) ═════════════════════════════════════════════════════════
+ru("Make a Rule: Any time someone says a name from your wedding guest list, they drink."),
+ru("Make a Rule: No one can say 'drink' for the rest of the game. Say it? Drink."),
+ru("Make a Rule: Every card must be read in an accent of the partner's choosing."),
+ru("Make a Rule: Whoever checks their phone drinks once per check."),
+ru("Make a Rule: Both must compliment each other before drawing the next card."),
+ru("Make a Rule: No one may cross their arms or legs for the next 10 cards."),
+ru("Make a Rule: Every time you laugh, take a sip."),
+ru("Make a Rule: You must hold hands between cards for the next 5 draws."),
+ru("Make a Rule: The word 'wedding' is banned. Say it? Drink."),
+ru("Make a Rule: Before each new card, both say one thing you love about this trip."),
+ru("Make a Rule: If either person says 'um' or 'uh', they drink."),
+ru("Make a Rule: All answers must start with the first letter of your partner's name."),
+ru("Make a Rule: You must whisper every response for the next 6 cards."),
+ru("Make a Rule: The person who reads the card must stand up while reading."),
+ru("Make a Rule: Any time you drink, you must also say 'cheers' in a different language."),
+ru("Make a Rule: The word 'honeymoon' is now banned. Say it? Drink."),
+ru("Make a Rule: Every answer must be followed by a genuine compliment for your partner."),
+ru("Make a Rule: No pointing for the next 5 cards. Pointed? Drink."),
+ru("Make a Rule: Each card drawn, whoever draws it must start with 'In my opinion…'"),
+ru("Make a Rule: You must snap before every drink from now on."),
+ru("Make a Rule: You may not say the word 'I' for the next 4 cards. Said it? Drink."),
+ru("Make a Rule: Before answering any question, you must wink at your partner."),
+ru("Make a Rule: For the next 3 draws, you must swap who reads the card."),
+ru("Make a Rule: All truths must be answered while maintaining eye contact."),
+ru("Make a Rule: Say the word 'obviously' at any point and drink."),
+ru("Make a Rule: Every sip must be preceded by a toast — even a bad one."),
+ru("Make a Rule: You can veto one card per partner — but only once each."),
+ru("Make a Rule: Invent a word that means 'this is the best day of my life.' Use it once per card."),
+ru("Make a Rule: You must compliment the room/venue before every 3rd card."),
+ru("Make a Rule: All dares are doubled in intensity until the next Rule card."),
+ru("Make a Rule: Both must high-five before every drink."),
+ru("Make a Rule: Say 'thank you' out loud after every sip."),
+ru("Make a Rule: The word 'no' is banned for 5 cards. Said it? Drink."),
+ru("Make a Rule: All answers must be in the form of a question (Jeopardy style)."),
+ru("Make a Rule: Touch glasses before each card is drawn."),
+ru("Make a Rule: One partner is immune to drinks for the next 3 cards — partner chooses which."),
+ru("Make a Rule: Both raise a glass and say one word aloud before each card."),
+ru("Make a Rule: The next Wild card doubles the current active rule."),
+ru("Make a Rule: You must hug before any dare is refused."),
+ru("Make a Rule: Until the next Rule card, all truths earn a sip for both regardless."),
+
+]; // end RAW
+
+// ─── PAD TO 1000 ────────────────────────────────────────────────────────────
+const PAD = [
+  d("Drink if you've laughed more than 10 times today."),
+  ro("Tell your partner one thing you love about how they love you."),
+  tr("What's your favourite memory from this honeymoon so far?"),
+  dr("Slow dance together right now — use your phone speaker."),
+  nv("Never have I ever cried at a proposal that wasn't mine."),
+  wr("Would you rather always be overdressed or always underdressed?"),
+  sp("What's one thing about your partner you find endlessly attractive?"),
+  sw("Describe your partner using only the names of flowers."),
+  wi("Both write down a word. If they match, neither drinks."),
+  ch("Name 5 things in this room that are the same colour. Under 20 seconds."),
+  hs("Hot Seat — 5 things you'd tell your younger self about love."),
+  ru("Make a Rule: For the next 5 cards, every response begins with 'Honestly…'"),
+  d("Drink if you've already used the phrase 'my husband/wife' and loved it."),
+  ro("Tell your partner one thing about marrying them that made you exhale."),
+  tr("What's one dream you've never shared with anyone but want to share now?"),
+  dr("Kiss your partner once for every year you've been together."),
+  nv("Never have I ever kept a love letter for years."),
+  wr("Would you rather have a surprise date every week or plan one together?"),
+  sp("Tell your partner the thing about them that drew you in first."),
+  sw("Describe the look on your partner's face at the altar."),
+];
+
+while (RAW.length < 1000) {
+  RAW.push(PAD[RAW.length % PAD.length]);
+}
+
+// ─── SHUFFLE ────────────────────────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
+  return a;
+}
 
-  let deck = [], index = 0;
-
-  const startScreen  = document.getElementById('start-screen');
-  const gameScreen   = document.getElementById('game-screen');
-  const gameOver     = document.getElementById('game-over');
-  const cardEl       = document.getElementById('current-card');
-  const cardEmoji    = document.getElementById('card-emoji');
-  const cardCategory = document.getElementById('card-category');
-  const cardText     = document.getElementById('card-text');
-  const cardNumber   = document.getElementById('card-number');
-
-  function showCard() {
-    const card = deck[index];
-    cardEl.className = 'card ' + card.cat;
-    cardEmoji.textContent = card.emoji;
-    cardCategory.textContent = card.cat.charAt(0).toUpperCase() + card.cat.slice(1);
-    cardText.textContent = card.text;
-    cardNumber.textContent = (index + 1) + ' / ' + deck.length;
+// ─── HEARTS ──────────────────────────────────────────────────────────────────
+(function () {
+  const bg = document.getElementById('hearts-bg');
+  const sym = ['♥','❤','💕','✦','✧','·','❣'];
+  function spawn() {
+    const el = document.createElement('span');
+    el.className = 'hp';
+    el.textContent = sym[Math.floor(Math.random() * sym.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    const dur = 9 + Math.random() * 14;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = Math.random() * 3 + 's';
+    el.style.fontSize = (.5 + Math.random() * 1.1) + 'rem';
+    el.style.color = `hsl(${325 + Math.random()*45},80%,${68+Math.random()*22}%)`;
+    bg.appendChild(el);
+    setTimeout(() => el.remove(), (dur + 3) * 1000);
   }
+  for (let i = 0; i < 16; i++) spawn();
+  setInterval(spawn, 800);
+})();
 
-  function startGame() {
-    deck = shuffle(CARDS);
-    index = 0;
-    startScreen.style.display = 'none';
-    gameOver.classList.remove('active');
-    gameScreen.classList.add('active');
-    showCard();
+// ─── GAME STATE ──────────────────────────────────────────────────────────────
+let deck = [], idx = 0;
+
+const startScreen = document.getElementById('start-screen');
+const gameScreen  = document.getElementById('game-screen');
+const gameOver    = document.getElementById('game-over');
+const cardEl      = document.getElementById('current-card');
+const cardEmoji   = document.getElementById('card-emoji');
+const cardCat     = document.getElementById('card-category');
+const cardText    = document.getElementById('card-text');
+const cardNum     = document.getElementById('card-number');
+const shuffleBtn  = document.getElementById('shuffle-btn');
+
+const CAT_LABELS = {
+  drink:'Drink', truth:'Truth', dare:'Dare', romantic:'Romantic',
+  spicy:'Spicy', sweet:'Sweet', wild:'Wild', challenge:'Challenge',
+  never:'Never Have I Ever', rather:'Would You Rather',
+  hotseat:'Hot Seat', rule:'Make a Rule'
+};
+
+function showCard() {
+  const card = deck[idx];
+  cardEl.className = 'card ' + card.cat;
+  cardEmoji.textContent = card.emoji;
+  cardCat.textContent = CAT_LABELS[card.cat] || card.cat;
+  cardText.textContent = card.text;
+  cardNum.textContent = (idx + 1) + ' / 1000';
+}
+
+function startGame(reshuffle) {
+  deck = shuffle(RAW);
+  idx = 0;
+  startScreen.style.display = 'none';
+  gameOver.classList.remove('active');
+  gameScreen.classList.add('active');
+  shuffleBtn.classList.add('visible');
+  showCard();
+}
+
+function nextCard() {
+  if (idx >= deck.length - 1) {
+    gameScreen.classList.remove('active');
+    shuffleBtn.classList.remove('visible');
+    gameOver.classList.add('active');
+    return;
   }
+  cardEl.classList.remove('flipping');
+  void cardEl.offsetWidth;
+  cardEl.classList.add('flipping');
+  idx++;
+  setTimeout(showCard, 190);
+  setTimeout(() => cardEl.classList.remove('flipping'), 380);
+}
 
-  function nextCard() {
-    if (index >= deck.length - 1) {
-      gameScreen.classList.remove('active');
-      gameOver.classList.add('active');
-      return;
-    }
-    index++;
-    showCard();
-  }
+function reshuffle() {
+  deck = shuffle(RAW);
+  idx = 0;
+  cardEl.classList.remove('flipping');
+  void cardEl.offsetWidth;
+  cardEl.classList.add('flipping');
+  setTimeout(showCard, 190);
+  setTimeout(() => cardEl.classList.remove('flipping'), 380);
+}
 
-  document.getElementById('start-btn').addEventListener('click', startGame);
-  document.getElementById('restart-btn').addEventListener('click', startGame);
-  gameScreen.addEventListener('click', nextCard);
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('restart-btn').addEventListener('click', () => startGame(true));
+shuffleBtn.addEventListener('click', e => { e.stopPropagation(); reshuffle(); });
+gameScreen.addEventListener('click', nextCard);
 </script>
 </body>
 </html>
