@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Honeymoon Drinking Game</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #2d0018;
+      font-family: Georgia, serif;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #start-screen {
+      text-align: center;
+      color: #ffe4f0;
+    }
+
+    #start-screen h1 { font-size: 2.5rem; margin-bottom: 16px; }
+    #start-screen p  { color: #ffb8d4; margin-bottom: 32px; }
+
+    #start-btn {
+      padding: 18px 56px;
+      font-size: 1.4rem;
+      font-family: Georgia, serif;
+      background: #c2185b;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+    }
+
+    #game-screen {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #game-screen.active { display: flex; }
+
+    .card {
+      width: min(360px, 88vw);
+      height: min(520px, 80vh);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      text-align: center;
+      gap: 16px;
+      position: relative;
+    }
+
+    .card.drink    { background: #7b1fa2; }
+    .card.dare     { background: #bf360c; }
+    .card.truth    { background: #1565c0; }
+    .card.romantic { background: #880e4f; }
+    .card.wild     { background: #1b5e20; }
+
+    .card-emoji    { font-size: 3.5rem; }
+    .card-category { font-size: 0.75rem; font-family: sans-serif; text-transform: uppercase; letter-spacing: 3px; color: rgba(255,255,255,0.7); }
+    .card-text     { font-size: 1.2rem; color: #fff; line-height: 1.6; }
+    .card-number   { position: absolute; bottom: 16px; right: 20px; font-size: 0.7rem; font-family: sans-serif; color: rgba(255,255,255,0.4); }
+
+    #tap-hint {
+      margin-top: 20px;
+      color: rgba(255,200,220,0.5);
+      font-size: 0.9rem;
+      font-family: sans-serif;
+    }
+
+    #game-over {
+      display: none;
+      text-align: center;
+      color: #ffe4f0;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    #game-over.active { display: flex; }
+    #game-over h2 { font-size: 2rem; }
+    #game-over p  { color: #ffb8d4; }
+
+    #restart-btn {
+      padding: 14px 42px;
+      font-size: 1.1rem;
+      font-family: Georgia, serif;
+      background: #c2185b;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Start Screen -->
+<div id="start-screen">
+  <h1>💍 Honeymoon Drinking Game 🥂</h1>
+  <p>Just the two of you. Tap to flip cards.</p>
+  <button id="start-btn">Start Game</button>
+</div>
+
+<!-- Game Screen -->
+<div id="game-screen">
+  <div class="card drink" id="current-card">
+    <div class="card-emoji" id="card-emoji">🍷</div>
+    <div class="card-category" id="card-category">Drink</div>
+    <div class="card-text" id="card-text">Loading...</div>
+    <div class="card-number" id="card-number">1 / 30</div>
+  </div>
+  <div id="tap-hint">tap anywhere for next card</div>
+</div>
+
+<!-- Game Over -->
+<div id="game-over">
+  <h2>💕 You made it!</h2>
+  <p>All cards played. Congratulations!</p>
+  <button id="restart-btn">Play Again</button>
+</div>
+
+<script>
+  const CARDS = [
+    // DRINK
+    { cat: 'drink', emoji: '🍷', text: "Drink if you've already argued about where to eat on this trip." },
+    { cat: 'drink', emoji: '🥂', text: "Drink if you took more than 20 selfies today." },
+    { cat: 'drink', emoji: '🍾', text: "Drink if you've said 'I love you' at least 5 times today." },
+    { cat: 'drink', emoji: '🍹', text: "Drink if you checked your phone for work in the last hour." },
+    { cat: 'drink', emoji: '🥂', text: "Drink if you've already told strangers you're on your honeymoon." },
+    { cat: 'drink', emoji: '🍷', text: "If you still get butterflies around your partner, drink." },
+
+    // DARE
+    { cat: 'dare', emoji: '😈', text: "Give your partner a 60-second foot massage. Refuse? Drink twice." },
+    { cat: 'dare', emoji: '🔥', text: "Imitate your partner's laugh. They judge if it's accurate — if not, drink." },
+    { cat: 'dare', emoji: '🎯', text: "Re-enact your proposal right now. Forget what you said? Drink." },
+    { cat: 'dare', emoji: '😈', text: "Let your partner draw something on your arm — mystery tattoo." },
+    { cat: 'dare', emoji: '🔥', text: "Serenade your partner with any song. Both drink for courage." },
+
+    // TRUTH
+    { cat: 'truth', emoji: '🤔', text: "What was your very first impression of your partner? Was it accurate?" },
+    { cat: 'truth', emoji: '💭', text: "What moment made you 100% sure you wanted to marry them?" },
+    { cat: 'truth', emoji: '❓', text: "What's the most embarrassing thing your partner has seen you do?" },
+    { cat: 'truth', emoji: '🤔', text: "What was going through your mind when you saw them at the altar?" },
+    { cat: 'truth', emoji: '💭', text: "What's one thing you were afraid to tell your partner before the wedding?" },
+
+    // ROMANTIC
+    { cat: 'romantic', emoji: '💕', text: "Tell your partner three things you love most about them — right now, no hesitation." },
+    { cat: 'romantic', emoji: '💖', text: "Hold your partner's hand and say nothing for 60 seconds." },
+    { cat: 'romantic', emoji: '🌹', text: "Describe your partner's eyes to them without using colour." },
+    { cat: 'romantic', emoji: '💋', text: "Tell your partner what 'home' means to you — then tell them why they're it." },
+    { cat: 'romantic', emoji: '💕', text: "Look your partner in the eyes for 30 seconds. No talking. Then say what you saw." },
+
+    // WILD
+    { cat: 'wild', emoji: '🃏', text: "Both of you swap one item of clothing right now for the next 3 cards." },
+    { cat: 'wild', emoji: '🌀', text: "The next person to speak loses — silent challenge starts now." },
+    { cat: 'wild', emoji: '🎲', text: "Rock paper scissors, best of 3. Loser does the next dare card." },
+    { cat: 'wild', emoji: '🃏', text: "Make eye contact. First one to blink drinks." },
+    { cat: 'wild', emoji: '🌀', text: "Both agree on one place in the world you'll visit before you're 40." },
+    { cat: 'wild', emoji: '🎰', text: "Flip a coin — heads: skip next card; tails: draw two." },
+    { cat: 'wild', emoji: '🎲', text: "Both write down a word to describe your honeymoon so far. Different words? Both drink." },
+    { cat: 'wild', emoji: '🃏', text: "Whoever said 'I do' first today is card master for the next 5 cards." },
+    { cat: 'wild', emoji: '🌀', text: "Skip the next card and kiss instead." },
+  ];
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  let deck = [], index = 0;
+
+  const startScreen  = document.getElementById('start-screen');
+  const gameScreen   = document.getElementById('game-screen');
+  const gameOver     = document.getElementById('game-over');
+  const cardEl       = document.getElementById('current-card');
+  const cardEmoji    = document.getElementById('card-emoji');
+  const cardCategory = document.getElementById('card-category');
+  const cardText     = document.getElementById('card-text');
+  const cardNumber   = document.getElementById('card-number');
+
+  function showCard() {
+    const card = deck[index];
+    cardEl.className = 'card ' + card.cat;
+    cardEmoji.textContent = card.emoji;
+    cardCategory.textContent = card.cat.charAt(0).toUpperCase() + card.cat.slice(1);
+    cardText.textContent = card.text;
+    cardNumber.textContent = (index + 1) + ' / ' + deck.length;
+  }
+
+  function startGame() {
+    deck = shuffle(CARDS);
+    index = 0;
+    startScreen.style.display = 'none';
+    gameOver.classList.remove('active');
+    gameScreen.classList.add('active');
+    showCard();
+  }
+
+  function nextCard() {
+    if (index >= deck.length - 1) {
+      gameScreen.classList.remove('active');
+      gameOver.classList.add('active');
+      return;
+    }
+    index++;
+    showCard();
+  }
+
+  document.getElementById('start-btn').addEventListener('click', startGame);
+  document.getElementById('restart-btn').addEventListener('click', startGame);
+  gameScreen.addEventListener('click', nextCard);
+</script>
+</body>
+</html>
